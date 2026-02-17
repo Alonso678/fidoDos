@@ -16,66 +16,82 @@
         <a href="/" class="btn btn-link">Volver al Inicio</a>
     </div>
 
-   <script>
+<script>
     document.getElementById('btnRegister').addEventListener('click', async () => {
         const status = document.getElementById('status');
         
-        // 1. Configuración de opciones (Unificada y corregida)
+        // 1. Configuración de opciones FIDO2
         const publicKeyCredentialCreationOptions = {
-            challenge: new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8, 9, 0]), 
-            rp: { name: "Mi App FIDO2", id: window.location.hostname },
+            // El challenge debe ser enviado por el servidor, pero para pruebas usamos este:
+            challenge: new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8, 9, 0]),
+            rp: { 
+                name: "Mi App FIDO2", 
+                id: window.location.hostname // localhost
+            },
             user: {
                 id: new Uint8Array([123]),
                 name: "usuario@ejemplo.com",
                 displayName: "Usuario Demo"
             },
-            pubKeyCredParams: [{ alg: -7, type: "public-key" }],
+            pubKeyCredParams: [
+                { alg: -7, type: "public-key" }, // ES256 (Común en llaves y móviles)
+                { alg: -257, type: "public-key" } // RS256 (Windows Hello)
+            ],
             authenticatorSelection: {
-                authenticatorAttachment: "platform", // Fuerza el lector de la ASUS
-                userVerification: "required"
+                // Quitamos 'platform' para permitir USB y móviles
+                userVerification: "preferred",
+                residentKey: "preferred"
             },
             timeout: 60000
         };
 
         try {
-            status.innerText = "¡Toca tu lector de huellas ahora!";
+            status.innerText = "Sigue las instrucciones de tu navegador...";
             
-            // 2. Disparar el sensor biométrico
+            // 2. Disparar la API de credenciales
             const credential = await navigator.credentials.create({
                 publicKey: publicKeyCredentialCreationOptions
             });
 
-            // 3. Preparar los datos para el servidor (Convertir buffers a Base64)
+            status.innerText = "Credencial obtenida, enviando al servidor...";
+
+            // 3. Función para convertir ArrayBuffer a Base64 (necesario para JSON)
+            const bufferToBase64 = (buffer) => {
+                return btoa(String.fromCharCode(...new Uint8Array(buffer)));
+            };
+
+            // 4. Formatear la respuesta para Spring Boot
             const responseForServer = {
                 id: credential.id,
-                rawId: btoa(String.fromCharCode(...new Uint8Array(credential.rawId))),
+                rawId: bufferToBase64(credential.rawId),
                 type: credential.type,
                 response: {
-                    attestationObject: btoa(String.fromCharCode(...new Uint8Array(credential.response.attestationObject))),
-                    clientDataJSON: btoa(String.fromCharCode(...new Uint8Array(credential.response.clientDataJSON)))
+                    attestationObject: bufferToBase64(credential.response.attestationObject),
+                    clientDataJSON: bufferToBase64(credential.response.clientDataJSON)
                 }
             };
 
-            status.innerText = "Enviando datos al servidor...";
-
-            // 4. Enviar al controlador de Spring Boot
+            // 5. Enviar al controlador de Spring Boot
             const result = await fetch('/webauthn/register/finish', { 
                 method: 'POST',
-                body: JSON.stringify(responseForServer), // Convertimos el objeto a texto JSON
+                body: JSON.stringify(responseForServer),
                 headers: { 'Content-Type': 'application/json' }
             });
 
+            const msg = await result.text();
+
             if (result.ok) {
-                const msg = await result.text();
                 status.className = "alert alert-success";
                 status.innerText = "¡Registro exitoso!: " + msg;
             } else {
-                throw new Error("El servidor rechazó la credencial");
+                status.className = "alert alert-danger";
+                status.innerText = "Error en el servidor: " + msg;
             }
 
         } catch (err) {
-            console.error(err); // Esto te dirá el error real en la consola F12
+            console.error(err);
             status.className = "alert alert-danger";
+            // Si el usuario cancela, err.name será 'NotAllowedError'
             status.innerText = "Error: " + err.message;
         }
     });
