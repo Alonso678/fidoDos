@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Registro FIDO2</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body class="container mt-5">
+    <div class="card shadow p-4">
+        <h2>Registro de Huella Digital</h2>
+        <p class="text-muted">Presiona el botón para vincular tu biometría con esta cuenta.</p>
+        
+        <div id="status" class="alert alert-info">Esperando acción...</div>
+        
+        <button id="btnRegister" class="btn btn-primary btn-lg">Registrar mi Huella</button>
+        <br><br>
+        <a href="/" class="btn btn-link">Volver al Inicio</a>
+    </div>
+
+   <script>
+    document.getElementById('btnRegister').addEventListener('click', async () => {
+        const status = document.getElementById('status');
+        
+        // 1. Configuración de opciones (Unificada y corregida)
+        const publicKeyCredentialCreationOptions = {
+            challenge: new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8, 9, 0]), 
+            rp: { name: "Mi App FIDO2", id: window.location.hostname },
+            user: {
+                id: new Uint8Array([123]),
+                name: "usuario@ejemplo.com",
+                displayName: "Usuario Demo"
+            },
+            pubKeyCredParams: [{ alg: -7, type: "public-key" }],
+            authenticatorSelection: {
+                authenticatorAttachment: "platform", // Fuerza el lector de la ASUS
+                userVerification: "required"
+            },
+            timeout: 60000
+        };
+
+        try {
+            status.innerText = "¡Toca tu lector de huellas ahora!";
+            
+            // 2. Disparar el sensor biométrico
+            const credential = await navigator.credentials.create({
+                publicKey: publicKeyCredentialCreationOptions
+            });
+
+            // 3. Preparar los datos para el servidor (Convertir buffers a Base64)
+            const responseForServer = {
+                id: credential.id,
+                rawId: btoa(String.fromCharCode(...new Uint8Array(credential.rawId))),
+                type: credential.type,
+                response: {
+                    attestationObject: btoa(String.fromCharCode(...new Uint8Array(credential.response.attestationObject))),
+                    clientDataJSON: btoa(String.fromCharCode(...new Uint8Array(credential.response.clientDataJSON)))
+                }
+            };
+
+            status.innerText = "Enviando datos al servidor...";
+
+            // 4. Enviar al controlador de Spring Boot
+            const result = await fetch('/webauthn/register/finish', { 
+                method: 'POST',
+                body: JSON.stringify(responseForServer), // Convertimos el objeto a texto JSON
+                headers: { 'Content-Type': 'application/json' }
+            });
+
+            if (result.ok) {
+                const msg = await result.text();
+                status.className = "alert alert-success";
+                status.innerText = "¡Registro exitoso!: " + msg;
+            } else {
+                throw new Error("El servidor rechazó la credencial");
+            }
+
+        } catch (err) {
+            console.error(err); // Esto te dirá el error real en la consola F12
+            status.className = "alert alert-danger";
+            status.innerText = "Error: " + err.message;
+        }
+    });
+</script>
+</body>
+</html>
