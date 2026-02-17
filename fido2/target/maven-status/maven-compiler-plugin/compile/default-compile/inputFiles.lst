@@ -1,0 +1,11 @@
+/home/alonso-ortiz/Escritorio/Fido2_springboot/fidoDos/fido2/src/main/java/com/adip/fido2/model/Usuario.java
+/home/alonso-ortiz/Escritorio/Fido2_springboot/fidoDos/fido2/src/main/java/com/adip/fido2/repository/UsuarioRepository.java
+/home/alonso-ortiz/Escritorio/Fido2_springboot/fidoDos/fido2/src/main/java/com/adip/fido2/repository/AuthenticatorRepository.java
+/home/alonso-ortiz/Escritorio/Fido2_springboot/fidoDos/fido2/src/main/java/com/adip/fido2/service/Fido2Service.java
+/home/alonso-ortiz/Escritorio/Fido2_springboot/fidoDos/fido2/src/main/java/com/adip/fido2/controller/WebController.java
+/home/alonso-ortiz/Escritorio/Fido2_springboot/fidoDos/fido2/src/main/java/com/adip/fido2/model/FidoKey.java
+/home/alonso-ortiz/Escritorio/Fido2_springboot/fidoDos/fido2/src/main/java/com/adip/fido2/model/Authenticator.java
+/home/alonso-ortiz/Escritorio/Fido2_springboot/fidoDos/fido2/src/main/java/com/adip/fido2/config/WebSecurityConfig.java
+/home/alonso-ortiz/Escritorio/Fido2_springboot/fidoDos/fido2/src/main/java/com/adip/fido2/ServletInitializer.java
+/home/alonso-ortiz/Escritorio/Fido2_springboot/fidoDos/fido2/src/main/java/com/adip/fido2/Fido2Application.java
+/home/alonso-ortiz/Escritorio/Fido2_springboot/fidoDos/fido2/src/main/java/com/adip/fido2/repository/FidoKeyRepository.java

@@ -8,23 +8,6 @@ import org.springframework.security.config.annotation.web.configuration.WebSecur
 @Configuration
 @EnableWebSecurity
 public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
-
-//    @Override
-//    protected void configure(HttpSecurity http) throws Exception {
-//        http
-//            .csrf().disable()
-//            .authorizeRequests()
-//                .antMatchers("/", "/login", "/register", "/js/**", "/webauthn/**").permitAll()
-//                .anyRequest().authenticated()
-//            .and()
-//            .formLogin()
-//                .loginPage("/login")
-//                .permitAll()
-//            .and()
-//            .logout()
-//                .logoutSuccessUrl("/")
-//                .permitAll();
-//    }
 	@Override
 	protected void configure(HttpSecurity http) throws Exception {
 	    http

@@ -1,0 +1,11 @@
+com/adip/fido2/ServletInitializer.class
+com/adip/fido2/config/WebSecurityConfig.class
+com/adip/fido2/service/Fido2Service.class
+com/adip/fido2/controller/WebController.class
+com/adip/fido2/model/Usuario.class
+com/adip/fido2/model/Authenticator.class
+com/adip/fido2/Fido2Application.class
+com/adip/fido2/model/FidoKey.class
+com/adip/fido2/repository/AuthenticatorRepository.class
+com/adip/fido2/repository/FidoKeyRepository.class
+com/adip/fido2/repository/UsuarioRepository.class
